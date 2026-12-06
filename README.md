@@ -4,7 +4,9 @@ Paste a path to open a folder or select a file in macOS Finder.
 
 ## Build and launch
 
-Use macOS 14 or later and Command Line Tools with Swift 6.0 or later.
+The app targets macOS 14 or later. The steps below were verified on Apple Silicon with macOS 26.3.1 and Apple's Command Line Tools with Swift 6.3.
+
+If Command Line Tools are missing, run `xcode-select --install`. Check the selected toolchain with `xcode-select -p` and `swift --version`. From the repository root, run:
 
 ```sh
 swift build
@@ -13,7 +15,7 @@ swift build
 open '.build/Path to Finder.app'
 ```
 
-The test script runs `swift test` and supplies the Swift Testing framework paths when the selected Command Line Tools include them.
+The test script supplies the selected Command Line Tools' Swift Testing paths when needed. `build-app.sh` builds a release executable and creates an ad hoc-signed app bundle for local use in `.build`.
 
 ## Use
 
