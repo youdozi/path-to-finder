@@ -1,5 +1,7 @@
 # Path to Finder
 
+[English](README.md) · [한국어](README.ko.md)
+
 Paste a path to open a folder or select a file in macOS Finder.
 
 ## Build and launch
