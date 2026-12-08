@@ -55,14 +55,15 @@ public struct PathResolver {
     }
 
     public static func usesRelativeBase(_ input: String) -> Bool {
-        !input.hasPrefix("/") && !input.hasPrefix("~")
+        // Check the ASCII markers even when a combining mark joins their grapheme cluster.
+        !input.utf8.starts(with: "/".utf8) && !input.utf8.starts(with: "~".utf8)
     }
 
     public func preview(_ input: String, relativeTo relativeBase: RelativeBase) -> PathPreview {
         let base: PathBase
-        if input.hasPrefix("/") {
+        if input.utf8.starts(with: "/".utf8) {
             base = .absolute
-        } else if input.hasPrefix("~") {
+        } else if input.utf8.starts(with: "~".utf8) {
             base = .home(home)
         } else {
             switch relativeBase {
@@ -79,13 +80,13 @@ public struct PathResolver {
         case .absolute:
             candidate = input
         case .home(let path):
-            guard input == "~" || input.hasPrefix("~/") else {
+            guard input == "~" || input.utf8.starts(with: "~/".utf8) else {
                 return failure(.unsupportedTilde, base: base)
             }
             candidate = path + input.dropFirst()
         case .project(let path):
             guard let path else { return failure(.projectUnset, base: base) }
-            guard path.hasPrefix("/"), case .success(.openFolder) = inspect(path).result else {
+            guard path.utf8.starts(with: "/".utf8), case .success(.openFolder) = inspect(path).result else {
                 return failure(.projectUnavailable, base: base)
             }
             candidate = path + "/" + input
