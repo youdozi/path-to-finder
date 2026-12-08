@@ -48,6 +48,30 @@ private final class Fixture {
     #expect(resolver.preview("/", relativeTo: .project(nil)).result == .success(.openFolder(URL(fileURLWithPath: "/"))))
 }
 
+@Test func homePathPreservesLeadingCombiningMarkInFileName() throws {
+    let fixture = try Fixture()
+    let name = "\u{0301}notes.txt"
+    let file = try fixture.file(name)
+    let resolver = PathResolver(home: fixture.root.path)
+    let input = "~/" + name
+
+    #expect(!PathResolver.usesRelativeBase(input))
+    let preview = resolver.preview(input, relativeTo: .project(nil))
+    #expect(preview.base == .home(fixture.root.path))
+    #expect(preview.path == file.path)
+    #expect(preview.result == .success(.selectFile(file)))
+}
+
+@Test func absolutePathWithLeadingCombiningMarkIgnoresUnsetProject() {
+    let input = "/\u{0301}" + UUID().uuidString
+
+    #expect(!PathResolver.usesRelativeBase(input))
+    let preview = PathResolver().preview(input, relativeTo: .project(nil))
+    #expect(preview.base == .absolute)
+    #expect(preview.path == input)
+    #expect(preview.result == .failure(.missingTarget))
+}
+
 @Test func relativePathsUseTheSelectedBaseAndFilesystemParents() throws {
     let fixture = try Fixture()
     let project = try fixture.folder("Project/Subfolder")
@@ -129,5 +153,7 @@ func finderLookupStatesPreventExecution(folder: FinderFolder, problem: PathProbl
     #expect(resolver.preview("", relativeTo: .project(nil)).result == .failure(.empty))
     #expect(resolver.preview("/tmp/nul\0suffix", relativeTo: .project(nil)).result == .failure(.invalidPath))
     #expect(resolver.preview("~other/stuff", relativeTo: .project(nil)).result == .failure(.unsupportedTilde))
+    #expect(!PathResolver.usesRelativeBase("~\u{0301}/stuff"))
+    #expect(resolver.preview("~\u{0301}/stuff", relativeTo: .project(nil)).result == .failure(.unsupportedTilde))
     #expect(resolver.preview(fifo.path, relativeTo: .project(nil)).result == .failure(.unsupportedTarget))
 }
